@@ -1,0 +1,8 @@
+/SujetCC.pdf
+/Swagger.yaml
+
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
