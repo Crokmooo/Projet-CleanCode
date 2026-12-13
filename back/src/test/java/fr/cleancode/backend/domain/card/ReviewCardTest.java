@@ -245,7 +245,9 @@ class ReviewCardTest {
         CardId id = CardId.generate();
         CardDefinition definition = definitionOf(MetricCode.FUNCTION_LENGTH, "30");
 
-        assertThat(ReviewCard.create(id, OWNER, definition)).isEqualTo(ReviewCard.create(id, OWNER, definition));
+        assertThat(ReviewCard.create(id, OWNER, definition))
+                .isEqualTo(ReviewCard.create(id, OWNER, definition))
+                .hasSameHashCodeAs(ReviewCard.create(id, OWNER, definition));
         assertThat(ReviewCard.create(CardId.generate(), OWNER, definition)).isNotEqualTo(ReviewCard.create(id, OWNER, definition));
     }
 

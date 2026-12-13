@@ -6,12 +6,22 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalTime;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("Préférence de rappel")
 class ReminderPreferenceTest {
 
     private static final OwnerId OWNER = new OwnerId("alice");
+
+    @Test
+    @DisplayName("associe une heure de rappel à son propriétaire")
+    void bindsReminderTimeToOwner() {
+        ReminderPreference preference = new ReminderPreference(OWNER, LocalTime.of(9, 0));
+
+        assertThat(preference.owner()).isEqualTo(OWNER);
+        assertThat(preference.reminderTime()).isEqualTo(LocalTime.of(9, 0));
+    }
 
     @Test
     @DisplayName("refuse un rappel sans propriétaire")

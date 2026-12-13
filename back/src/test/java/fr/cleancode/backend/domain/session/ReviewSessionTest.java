@@ -123,6 +123,7 @@ class ReviewSessionTest {
     void equalityIsBasedOnOwnerAndDate() {
         assertThat(ReviewSession.start(ALICE, TODAY, List.of()))
                 .isEqualTo(ReviewSession.start(ALICE, TODAY, List.of(cardOf(ALICE))))
+                .hasSameHashCodeAs(ReviewSession.start(ALICE, TODAY, List.of()))
                 .isNotEqualTo(ReviewSession.start(BOB, TODAY, List.of()))
                 .isNotEqualTo(ReviewSession.start(ALICE, TODAY.plusDays(1), List.of()));
     }
