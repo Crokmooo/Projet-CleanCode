@@ -1,10 +1,7 @@
 package fr.cleancode.backend.domain.session;
 
-import fr.cleancode.backend.domain.card.CardDefinition;
 import fr.cleancode.backend.domain.card.CardId;
-import fr.cleancode.backend.domain.card.ModulePath;
 import fr.cleancode.backend.domain.card.ReviewCard;
-import fr.cleancode.backend.domain.metric.MetricCode;
 import fr.cleancode.backend.domain.user.OwnerId;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -12,10 +9,9 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Set;
 
+import static fr.cleancode.backend.domain.card.CardFixtures.complexityCardOf;
 import static fr.cleancode.backend.domain.metric.MetricValues.measureOf;
-import static fr.cleancode.backend.domain.metric.MetricValues.thresholdOf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -34,7 +30,7 @@ class ReviewSessionTest {
         @Test
         @DisplayName("propose les nouvelles fiches")
         void proposesNewCards() {
-            ReviewCard newCard = cardOf(ALICE);
+            ReviewCard newCard = complexityCardOf(ALICE);
 
             ReviewSession session = ReviewSession.start(ALICE, TODAY, List.of(newCard));
 
@@ -44,7 +40,7 @@ class ReviewSessionTest {
         @Test
         @DisplayName("ne propose pas une fiche dont le délai n'est pas écoulé")
         void skipsCardNotYetDue() {
-            ReviewCard reviewedYesterday = cardOf(ALICE);
+            ReviewCard reviewedYesterday = complexityCardOf(ALICE);
             reviewedYesterday.review(measureOf("5"), TODAY.minusDays(1));
 
             ReviewSession session = ReviewSession.start(ALICE, TODAY, List.of(reviewedYesterday));
@@ -55,7 +51,7 @@ class ReviewSessionTest {
         @Test
         @DisplayName("propose une fiche dont le délai est écoulé")
         void proposesCardOnceDue() {
-            ReviewCard reviewedTwoDaysAgo = cardOf(ALICE);
+            ReviewCard reviewedTwoDaysAgo = complexityCardOf(ALICE);
             reviewedTwoDaysAgo.review(measureOf("5"), TODAY.minusDays(2));
 
             ReviewSession session = ReviewSession.start(ALICE, TODAY, List.of(reviewedTwoDaysAgo));
@@ -66,8 +62,8 @@ class ReviewSessionTest {
         @Test
         @DisplayName("ne propose pas les fiches d'un autre utilisateur")
         void skipsCardsOfOtherOwners() {
-            ReviewCard aliceCard = cardOf(ALICE);
-            ReviewCard bobCard = cardOf(BOB);
+            ReviewCard aliceCard = complexityCardOf(ALICE);
+            ReviewCard bobCard = complexityCardOf(BOB);
 
             ReviewSession session = ReviewSession.start(ALICE, TODAY, List.of(aliceCard, bobCard));
 
@@ -88,7 +84,7 @@ class ReviewSessionTest {
     @DisplayName("enregistrement d'une revue")
     class RegisteringReview {
 
-        private final ReviewCard proposedCard = cardOf(ALICE);
+        private final ReviewCard proposedCard = complexityCardOf(ALICE);
         private final ReviewSession session = ReviewSession.start(ALICE, TODAY, List.of(proposedCard));
 
         @Test
@@ -122,15 +118,9 @@ class ReviewSessionTest {
     @DisplayName("deux sessions du même utilisateur à la même date sont égales")
     void equalityIsBasedOnOwnerAndDate() {
         assertThat(ReviewSession.start(ALICE, TODAY, List.of()))
-                .isEqualTo(ReviewSession.start(ALICE, TODAY, List.of(cardOf(ALICE))))
+                .isEqualTo(ReviewSession.start(ALICE, TODAY, List.of(complexityCardOf(ALICE))))
                 .hasSameHashCodeAs(ReviewSession.start(ALICE, TODAY, List.of()))
                 .isNotEqualTo(ReviewSession.start(BOB, TODAY, List.of()))
                 .isNotEqualTo(ReviewSession.start(ALICE, TODAY.plusDays(1), List.of()));
-    }
-
-    private static ReviewCard cardOf(OwnerId owner) {
-        CardDefinition definition = new CardDefinition(
-                new ModulePath("src/order/OrderService.ts"), MetricCode.CYCLOMATIC_COMPLEXITY, thresholdOf("10"), Set.of());
-        return ReviewCard.create(CardId.generate(), owner, definition);
     }
 }

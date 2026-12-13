@@ -11,12 +11,9 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
-import java.util.Arrays;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
+import static fr.cleancode.backend.domain.card.CardFixtures.definitionOf;
 import static fr.cleancode.backend.domain.metric.MetricValues.measureOf;
 import static fr.cleancode.backend.domain.metric.MetricValues.thresholdOf;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -259,10 +256,5 @@ class ReviewCardTest {
 
     private static ReviewCard cardWith(MetricCode metric, String threshold, String... tags) {
         return ReviewCard.create(CardId.generate(), OWNER, definitionOf(metric, threshold, tags));
-    }
-
-    private static CardDefinition definitionOf(MetricCode metric, String threshold, String... tags) {
-        Set<Tag> cardTags = Arrays.stream(tags).map(Tag::new).collect(Collectors.toCollection(LinkedHashSet::new));
-        return new CardDefinition(new ModulePath("src/order/OrderService.ts"), metric, thresholdOf(threshold), cardTags);
     }
 }
