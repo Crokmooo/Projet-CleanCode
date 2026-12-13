@@ -1,15 +1,13 @@
 package fr.cleancode.backend.domain.evaluation;
 
-import fr.cleancode.backend.domain.metric.Measure;
-import fr.cleancode.backend.domain.metric.Threshold;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import java.math.BigDecimal;
-
+import static fr.cleancode.backend.domain.metric.MetricValues.measureOf;
+import static fr.cleancode.backend.domain.metric.MetricValues.thresholdOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("Écart")
@@ -69,13 +67,5 @@ class DeviationTest {
 
             assertThat(deviation.isMinor()).isFalse();
         }
-    }
-
-    private static Measure measureOf(String value) {
-        return new Measure(new BigDecimal(value));
-    }
-
-    private static Threshold thresholdOf(String value) {
-        return new Threshold(new BigDecimal(value));
     }
 }

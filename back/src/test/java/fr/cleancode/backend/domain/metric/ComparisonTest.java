@@ -5,8 +5,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import java.math.BigDecimal;
-
+import static fr.cleancode.backend.domain.metric.MetricValues.measureOf;
+import static fr.cleancode.backend.domain.metric.MetricValues.thresholdOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("Sens de comparaison")
@@ -46,13 +46,5 @@ class ComparisonTest {
 
             assertThat(respected).isEqualTo(expected);
         }
-    }
-
-    private static Measure measureOf(String value) {
-        return new Measure(new BigDecimal(value));
-    }
-
-    private static Threshold thresholdOf(String value) {
-        return new Threshold(new BigDecimal(value));
     }
 }

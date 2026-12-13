@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import java.math.BigDecimal;
-
+import static fr.cleancode.backend.domain.metric.MetricValues.measureOf;
+import static fr.cleancode.backend.domain.metric.MetricValues.thresholdOf;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("Évaluation d'une mesure")
@@ -65,13 +65,5 @@ class EvaluationTest {
         assertThat(evaluation.measure()).isEqualTo(measure);
         assertThat(evaluation.threshold()).isEqualTo(threshold);
         assertThat(evaluation.comparison()).isEqualTo(Comparison.AT_MOST);
-    }
-
-    private static Measure measureOf(String value) {
-        return new Measure(new BigDecimal(value));
-    }
-
-    private static Threshold thresholdOf(String value) {
-        return new Threshold(new BigDecimal(value));
     }
 }
