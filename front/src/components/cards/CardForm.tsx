@@ -1,0 +1,91 @@
+"use client";
+
+import { type FormEvent, useState } from "react";
+import { ErrorAlert } from "@/components/ErrorAlert";
+import { errorMessageOf } from "@/components/errorMessageOf";
+import { useCardGateway } from "@/components/CardGatewayProvider";
+import type { Metric, MetricCode } from "@/domain/metric";
+import { parseTags } from "@/domain/tag";
+
+interface CardFormProps {
+  metrics: Metric[];
+  onCreated: () => void;
+}
+
+export function CardForm({ metrics, onCreated }: CardFormProps) {
+  const gateway = useCardGateway();
+  const [module, setModule] = useState("");
+  const [chosenMetric, setChosenMetric] = useState<MetricCode | "">("");
+  const [threshold, setThreshold] = useState("");
+  const [tags, setTags] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const metric = chosenMetric || metrics[0]?.code;
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!metric) {
+      return;
+    }
+    try {
+      await gateway.createCard({ module, metric, threshold: Number(threshold), tags: parseTags(tags) });
+      setError(null);
+      setModule("");
+      setThreshold("");
+      setTags("");
+      onCreated();
+    } catch (creationError) {
+      setError(errorMessageOf(creationError));
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} aria-label="Nouvelle fiche" className="flex flex-col gap-3">
+      <label className="flex flex-col">
+        Module
+        <input
+          value={module}
+          onChange={(event) => setModule(event.target.value)}
+          placeholder="src/order/OrderService.ts"
+          className="rounded border px-2 py-1"
+        />
+      </label>
+      <label className="flex flex-col">
+        Métrique
+        <select
+          value={metric ?? ""}
+          onChange={(event) => setChosenMetric(event.target.value as MetricCode)}
+          className="rounded border px-2 py-1"
+        >
+          {metrics.map((option) => (
+            <option key={option.code} value={option.code}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col">
+        Seuil
+        <input
+          type="number"
+          step="any"
+          value={threshold}
+          onChange={(event) => setThreshold(event.target.value)}
+          className="rounded border px-2 py-1"
+        />
+      </label>
+      <label className="flex flex-col">
+        Tags
+        <input
+          value={tags}
+          onChange={(event) => setTags(event.target.value)}
+          placeholder="back, domain"
+          className="rounded border px-2 py-1"
+        />
+      </label>
+      <ErrorAlert message={error} />
+      <button type="submit" className="self-start rounded bg-blue-700 px-4 py-2 text-white">
+        Créer la fiche
+      </button>
+    </form>
+  );
+}
