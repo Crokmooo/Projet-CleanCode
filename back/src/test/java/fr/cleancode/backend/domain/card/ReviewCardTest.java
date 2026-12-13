@@ -20,6 +20,7 @@ import java.util.stream.Collectors;
 import static fr.cleancode.backend.domain.metric.MetricValues.measureOf;
 import static fr.cleancode.backend.domain.metric.MetricValues.thresholdOf;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("Fiche de revue")
 class ReviewCardTest {
@@ -107,6 +108,137 @@ class ReviewCardTest {
         }
     }
 
+    @Nested
+    @DisplayName("revue avec une mesure (complexité ≤ 10)")
+    class Reviewing {
+
+        private final ReviewCard card = cardWith(MetricCode.CYCLOMATIC_COMPLEXITY, "10");
+
+        @Test
+        @DisplayName("une mesure conforme fait passer au niveau supérieur")
+        void conformMeasureMovesUp() {
+            ReviewOutcome outcome = card.review(measureOf("8"), TODAY);
+
+            assertThat(card.level()).isEqualTo(Level.LEVEL_2);
+            assertThat(outcome.previousLevel()).isEqualTo(Level.LEVEL_1);
+            assertThat(outcome.evaluation().conformity()).isEqualTo(Conformity.CONFORM);
+            assertThat(outcome.waived()).isFalse();
+        }
+
+        @Test
+        @DisplayName("enregistre la date de la revue")
+        void recordsReviewDate() {
+            card.review(measureOf("8"), TODAY);
+
+            assertThat(card.lastReviewDate()).contains(TODAY);
+        }
+
+        @Test
+        @DisplayName("un écart mineur fait reculer d'un niveau")
+        void minorDeviationMovesDown() {
+            reviewConformly(card, 2);
+
+            card.review(measureOf("12"), TODAY);
+
+            assertThat(card.level()).isEqualTo(Level.LEVEL_2);
+        }
+
+        @Test
+        @DisplayName("un écart mineur au niveau 1 laisse la fiche au niveau 1")
+        void minorDeviationAtFirstLevelStays() {
+            card.review(measureOf("12"), TODAY);
+
+            assertThat(card.level()).isEqualTo(Level.LEVEL_1);
+        }
+
+        @Test
+        @DisplayName("un écart majeur ramène au niveau 1")
+        void majorDeviationResets() {
+            reviewConformly(card, 4);
+
+            ReviewOutcome outcome = card.review(measureOf("13"), TODAY);
+
+            assertThat(card.level()).isEqualTo(Level.LEVEL_1);
+            assertThat(outcome.previousLevel()).isEqualTo(Level.LEVEL_5);
+        }
+
+        @Test
+        @DisplayName("une fiche conforme au niveau 6 est stabilisée et n'est plus jamais due")
+        void conformAtLastLevelStabilizes() {
+            reviewConformly(card, 5);
+
+            card.review(measureOf("10"), TODAY);
+
+            assertThat(card.level()).isEqualTo(Level.STABILIZED);
+            assertThat(card.isDueOn(TODAY.plusYears(10))).isFalse();
+        }
+
+        @Test
+        @DisplayName("une fiche stabilisée ne peut plus être revue")
+        void stabilizedCardCannotBeReviewed() {
+            reviewConformly(card, 6);
+
+            assertThatThrownBy(() -> card.review(measureOf("5"), TODAY))
+                    .isInstanceOf(CardStabilizedException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("revue avec dérogation")
+    class ReviewingWithWaiver {
+
+        private final ReviewCard card = cardWith(MetricCode.CYCLOMATIC_COMPLEXITY, "10");
+
+        @Test
+        @DisplayName("fait passer au niveau supérieur malgré un écart majeur")
+        void movesUpDespiteMajorDeviation() {
+            ReviewOutcome outcome = card.reviewWithWaiver(measureOf("30"), TODAY);
+
+            assertThat(card.level()).isEqualTo(Level.LEVEL_2);
+            assertThat(outcome.waived()).isTrue();
+        }
+
+        @Test
+        @DisplayName("restitue quand même l'évaluation réelle de la mesure")
+        void keepsRealEvaluation() {
+            ReviewOutcome outcome = card.reviewWithWaiver(measureOf("13"), TODAY);
+
+            assertThat(outcome.evaluation().conformity()).isEqualTo(Conformity.MAJOR_DEVIATION);
+            assertThat(outcome.evaluation().deviationRate()).isEqualByComparingTo("0.3");
+        }
+    }
+
+    @Nested
+    @DisplayName("échéance après une revue")
+    class DueDateAfterReview {
+
+        @Test
+        @DisplayName("une fiche non revue reste due les jours suivants")
+        void unreviewedCardStaysDue() {
+            ReviewCard card = cardWith(MetricCode.CYCLOMATIC_COMPLEXITY, "10");
+
+            assertThat(card.isDueOn(TODAY.plusDays(3))).isTrue();
+        }
+
+        @Test
+        @DisplayName("respecte le délai théorique de chaque niveau depuis la dernière revue")
+        void respectsTheoreticalDelaySinceLastReview() {
+            ReviewCard card = cardWith(MetricCode.CYCLOMATIC_COMPLEXITY, "10");
+            LocalDate reviewDate = TODAY;
+            card.review(measureOf("5"), reviewDate);
+
+            for (int delayInDays : new int[]{2, 3, 5, 8, 13}) {
+                LocalDate dueDate = reviewDate.plusDays(delayInDays);
+                assertThat(card.isDueOn(dueDate.minusDays(1))).isFalse();
+                assertThat(card.isDueOn(dueDate)).isTrue();
+                card.review(measureOf("5"), dueDate);
+                reviewDate = dueDate;
+            }
+
+            assertThat(card.level()).isEqualTo(Level.STABILIZED);
+        }
+    }
+
     @Test
     @DisplayName("deux fiches sont égales si elles ont le même identifiant")
     void equalityIsBasedOnIdentifier() {
@@ -115,6 +247,12 @@ class ReviewCardTest {
 
         assertThat(ReviewCard.create(id, OWNER, definition)).isEqualTo(ReviewCard.create(id, OWNER, definition));
         assertThat(ReviewCard.create(CardId.generate(), OWNER, definition)).isNotEqualTo(ReviewCard.create(id, OWNER, definition));
+    }
+
+    private static void reviewConformly(ReviewCard card, int times) {
+        for (int review = 0; review < times; review++) {
+            card.review(measureOf("1"), TODAY);
+        }
     }
 
     private static ReviewCard cardWith(MetricCode metric, String threshold, String... tags) {

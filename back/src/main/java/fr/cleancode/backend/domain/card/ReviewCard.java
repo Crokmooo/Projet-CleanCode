@@ -1,5 +1,6 @@
 package fr.cleancode.backend.domain.card;
 
+import fr.cleancode.backend.domain.evaluation.Conformity;
 import fr.cleancode.backend.domain.evaluation.Evaluation;
 import fr.cleancode.backend.domain.level.Level;
 import fr.cleancode.backend.domain.metric.Measure;
@@ -36,12 +37,34 @@ public class ReviewCard {
         return Evaluation.of(measure, threshold(), metric().comparison());
     }
 
+    public ReviewOutcome review(Measure measure, LocalDate reviewDate) {
+        Evaluation evaluation = evaluate(measure);
+        Level previousLevel = moveAccordingTo(evaluation.conformity(), reviewDate);
+        return ReviewOutcome.measured(evaluation, previousLevel);
+    }
+
+    public ReviewOutcome reviewWithWaiver(Measure measure, LocalDate reviewDate) {
+        Evaluation evaluation = evaluate(measure);
+        Level previousLevel = moveAccordingTo(Conformity.CONFORM, reviewDate);
+        return ReviewOutcome.waived(evaluation, previousLevel);
+    }
+
     public boolean isDueOn(LocalDate date) {
         return lastReviewDate == null || level.isDueOn(date, lastReviewDate);
     }
 
     public boolean hasAnyTagAmong(Collection<Tag> wantedTags) {
         return tags().stream().anyMatch(wantedTags::contains);
+    }
+
+    private Level moveAccordingTo(Conformity conformity, LocalDate reviewDate) {
+        if (level.isStabilized()) {
+            throw new CardStabilizedException(id);
+        }
+        Level previousLevel = level;
+        level = conformity.applyTo(level);
+        lastReviewDate = reviewDate;
+        return previousLevel;
     }
 
     public CardId id() {
