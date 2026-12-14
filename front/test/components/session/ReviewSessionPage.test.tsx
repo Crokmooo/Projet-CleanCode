@@ -43,6 +43,14 @@ describe("Page de session de revue", () => {
       expect((await cardReview()).getByText(/Complexité cyclomatique maximale : ≤ 10 · Niveau 1/)).toBeInTheDocument();
     });
 
+    it("affiche l'erreur quand les métriques ne se chargent pas", async () => {
+      gateway.failOn("listMetrics", new GatewayError(0, "Le serveur est injoignable"));
+
+      renderWithGateway(<ReviewSessionPage />, gateway);
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("Le serveur est injoignable");
+    });
+
     it("indique qu'aucune fiche n'est à revoir", async () => {
       gateway.cards = [];
 

@@ -49,6 +49,19 @@ describe("Page des fiches", () => {
       expect(await screen.findByText("Aucune fiche.")).toBeInTheDocument();
     });
 
+    it("affiche la fiche brute et l'erreur quand les métriques ne se chargent pas", async () => {
+      gateway.cards = [aCard({ module: "src/a.ts", metric: "TEST_COVERAGE", threshold: 80 })];
+      gateway.failOn("listMetrics", new GatewayError(0, "Le serveur est injoignable"));
+
+      renderWithGateway(<CardsPage />, gateway);
+
+      const row = within(await rowOf("src/a.ts"));
+      expect(row.getByText("TEST_COVERAGE")).toBeInTheDocument();
+      expect(row.getByText("80")).toBeInTheDocument();
+      expect(screen.getByRole("alert")).toHaveTextContent("Le serveur est injoignable");
+      expect(screen.getByRole("button", { name: "Créer la fiche" })).toBeDisabled();
+    });
+
     it("affiche l'erreur quand le serveur est injoignable", async () => {
       gateway.failOn("listCards", new GatewayError(0, "Le serveur est injoignable"));
 

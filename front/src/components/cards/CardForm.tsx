@@ -83,7 +83,7 @@ export function CardForm({ metrics, onCreated }: CardFormProps) {
         />
       </label>
       <ErrorAlert message={error} />
-      <button type="submit" className="self-start rounded bg-blue-700 px-4 py-2 text-white">
+      <button type="submit" disabled={!metric} className="self-start rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50">
         Créer la fiche
       </button>
     </form>
