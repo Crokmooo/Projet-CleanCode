@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { ErrorAlert } from "@/components/ErrorAlert";
+import { Field } from "@/components/Field";
 import { errorMessageOf } from "@/components/errorMessageOf";
 import { useCardGateway } from "@/components/CardGatewayProvider";
 import type { Card } from "@/domain/card";
@@ -59,16 +60,18 @@ export function CardReview({ card, metric }: CardReviewProps) {
       ) : (
         <>
           <div className="flex items-end gap-2">
-            <label className="flex flex-col">
-              Mesure
-              <input
-                type="number"
-                step="any"
-                value={measure}
-                onChange={(event) => changeMeasure(event.target.value)}
-                className="rounded border px-2 py-1"
-              />
-            </label>
+            <Field label="Mesure">
+              {(id) => (
+                <input
+                  id={id}
+                  type="number"
+                  step="any"
+                  value={measure}
+                  onChange={(event) => changeMeasure(event.target.value)}
+                  className="rounded border px-2 py-1"
+                />
+              )}
+            </Field>
             <button type="button" onClick={evaluate} disabled={measure === ""} className="rounded border px-3 py-1">
               Évaluer
             </button>

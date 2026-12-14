@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { ErrorAlert } from "@/components/ErrorAlert";
+import { Field } from "@/components/Field";
 import { errorMessageOf } from "@/components/errorMessageOf";
 import { useCardGateway } from "@/components/CardGatewayProvider";
 import type { Metric, MetricCode } from "@/domain/metric";
@@ -40,48 +41,56 @@ export function CardForm({ metrics, onCreated }: CardFormProps) {
 
   return (
     <form onSubmit={handleSubmit} aria-label="Nouvelle fiche" className="flex flex-col gap-3">
-      <label className="flex flex-col">
-        Module
-        <input
-          value={module}
-          onChange={(event) => setModule(event.target.value)}
-          placeholder="src/order/OrderService.ts"
-          className="rounded border px-2 py-1"
-        />
-      </label>
-      <label className="flex flex-col">
-        Métrique
-        <select
-          value={metric ?? ""}
-          onChange={(event) => setChosenMetric(event.target.value as MetricCode)}
-          className="rounded border px-2 py-1"
-        >
-          {metrics.map((option) => (
-            <option key={option.code} value={option.code}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="flex flex-col">
-        Seuil
-        <input
-          type="number"
-          step="any"
-          value={threshold}
-          onChange={(event) => setThreshold(event.target.value)}
-          className="rounded border px-2 py-1"
-        />
-      </label>
-      <label className="flex flex-col">
-        Tags
-        <input
-          value={tags}
-          onChange={(event) => setTags(event.target.value)}
-          placeholder="back, domain"
-          className="rounded border px-2 py-1"
-        />
-      </label>
+      <Field label="Module">
+        {(id) => (
+          <input
+            id={id}
+            value={module}
+            onChange={(event) => setModule(event.target.value)}
+            placeholder="src/order/OrderService.ts"
+            className="rounded border px-2 py-1"
+          />
+        )}
+      </Field>
+      <Field label="Métrique">
+        {(id) => (
+          <select
+            id={id}
+            value={metric ?? ""}
+            onChange={(event) => setChosenMetric(event.target.value as MetricCode)}
+            className="rounded border px-2 py-1"
+          >
+            {metrics.map((option) => (
+              <option key={option.code} value={option.code}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      <Field label="Seuil">
+        {(id) => (
+          <input
+            id={id}
+            type="number"
+            step="any"
+            value={threshold}
+            onChange={(event) => setThreshold(event.target.value)}
+            className="rounded border px-2 py-1"
+          />
+        )}
+      </Field>
+      <Field label="Tags">
+        {(id) => (
+          <input
+            id={id}
+            value={tags}
+            onChange={(event) => setTags(event.target.value)}
+            placeholder="back, domain"
+            className="rounded border px-2 py-1"
+          />
+        )}
+      </Field>
       <ErrorAlert message={error} />
       <button type="submit" disabled={!metric} className="self-start rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50">
         Créer la fiche

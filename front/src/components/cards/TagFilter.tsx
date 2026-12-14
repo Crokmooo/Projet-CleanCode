@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import { Field } from "@/components/Field";
 import { parseTags } from "@/domain/tag";
 
 export function TagFilter({ onFilter }: { onFilter: (tags: string[]) => void }) {
@@ -18,15 +19,17 @@ export function TagFilter({ onFilter }: { onFilter: (tags: string[]) => void }) 
 
   return (
     <form onSubmit={handleSubmit} className="flex items-end gap-2">
-      <label className="flex flex-col">
-        Filtrer par tags
-        <input
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder="back, legacy"
-          className="rounded border px-2 py-1"
-        />
-      </label>
+      <Field label="Filtrer par tags">
+        {(id) => (
+          <input
+            id={id}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder="back, legacy"
+            className="rounded border px-2 py-1"
+          />
+        )}
+      </Field>
       <button type="submit" className="rounded border px-3 py-1">
         Filtrer
       </button>
