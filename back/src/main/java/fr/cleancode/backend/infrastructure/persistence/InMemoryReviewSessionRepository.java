@@ -11,18 +11,15 @@ import java.util.Optional;
 
 public class InMemoryReviewSessionRepository implements ReviewSessionRepository {
 
-    private final Map<SessionKey, ReviewSession> sessions = new HashMap<>();
+    private final Map<ReviewSessionKey, ReviewSession> sessions = new HashMap<>();
 
     @Override
     public synchronized void save(ReviewSession session) {
-        sessions.put(new SessionKey(session.owner(), session.date()), session);
+        sessions.put(new ReviewSessionKey(session.owner(), session.date()), session);
     }
 
     @Override
     public synchronized Optional<ReviewSession> findByOwnerAndDate(OwnerId owner, LocalDate date) {
-        return Optional.ofNullable(sessions.get(new SessionKey(owner, date)));
-    }
-
-    private record SessionKey(OwnerId owner, LocalDate date) {
+        return Optional.ofNullable(sessions.get(new ReviewSessionKey(owner, date)));
     }
 }
