@@ -1,0 +1,59 @@
+@startuml architecture
+title Vue globale : front Next.js et back en architecture hexagonale
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 60
+
+actor "Développeur" as user
+
+package "Front Next.js" {
+  component "Pages et composants\n--\nFiches : liste, filtre par tags, création\nSession : mesure, écart, Valider / Forcer" as ui
+  interface "CardGateway\n(port)" as gatewayPort
+  component "HttpCardGateway\n--\nappels HTTP vers NEXT_PUBLIC_API_URL\nerreurs {message} et 404 sans corps" as httpGateway
+  component "Domaine du front\n--\ntypes du contrat, libellés, formats" as frontDomain
+}
+
+package "Back Spring Boot" {
+  package "Infrastructure entrante" {
+    component "Controllers REST\n--\nDTO et mappers\nRestExceptionHandler : 400, 404, 409\nCORS" as rest
+  }
+  package "Application" {
+    component "Use cases\n--\nCreateCard, ListCards, ListMetrics\nStartReviewSession, EvaluateMeasure\nSubmitReview" as useCases
+    interface "TodayProvider\nCurrentUserProvider" as appPorts
+    interface "ReviewReminderNotifier" as notifierPort #EEEEEE
+  }
+  package "Domaine (Java pur)" {
+    component "Agrégats et objets valeur\n--\nReviewCard, ReviewSession, Level\nEvaluation, Deviation, MetricCode\naucune dépendance hors du JDK" as model
+    interface "CardRepository\nReviewSessionRepository" as repositoryPorts
+    interface "ReminderPreferenceRepository" as reminderPort #EEEEEE
+  }
+  package "Infrastructure sortante" {
+    component "Repositories en mémoire\n+ jeu de démo" as memory
+    component "SystemTodayProvider\nDefaultUserProvider" as providers
+  }
+}
+
+user --> ui
+ui --> gatewayPort : useCardGateway()\n(contexte React)
+httpGateway .up.|> gatewayPort
+ui ..> frontDomain
+httpGateway --> rest : HTTP JSON\ncontrat Swagger
+
+rest -right-> useCases : appelle
+useCases -right-> model : délègue les règles
+useCases --> repositoryPorts
+useCases --> appPorts
+memory .up.|> repositoryPorts
+providers .up.|> appPorts
+notifierPort .[#888888].> reminderPort : <color:#666666>notification :\n<color:#666666>architecture seulement
+
+legend bottom
+  Flèches pleines : appels. Flèches pointillées à pointe creuse : implémentation d'un port.
+  Notification (en gris) : ports prévus dans l'architecture, sans implémentation réelle.
+  Connexion : les use cases lisent l'utilisateur via CurrentUserProvider ; DefaultUserProvider
+  sera remplacé par un vrai fournisseur d'identité sans toucher aux use cases.
+endlegend
+@enduml
