@@ -5,6 +5,8 @@ import { ErrorAlert } from "@/components/ErrorAlert";
 import { Field } from "@/components/Field";
 import { errorMessageOf } from "@/components/errorMessageOf";
 import { useCardGateway } from "@/components/CardGatewayProvider";
+import { Button } from "@/components/ui/Button";
+import { inputClassName } from "@/components/ui/inputClassName";
 import type { Metric, MetricCode } from "@/domain/metric";
 import { parseTags } from "@/domain/tag";
 
@@ -40,61 +42,65 @@ export function CardForm({ metrics, onCreated }: CardFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} aria-label="Nouvelle fiche" className="flex flex-col gap-3">
-      <Field label="Module">
-        {(id) => (
-          <input
-            id={id}
-            value={module}
-            onChange={(event) => setModule(event.target.value)}
-            placeholder="src/order/OrderService.ts"
-            className="rounded border px-2 py-1"
-          />
-        )}
-      </Field>
-      <Field label="Métrique">
-        {(id) => (
-          <select
-            id={id}
-            value={metric ?? ""}
-            onChange={(event) => setChosenMetric(event.target.value as MetricCode)}
-            className="rounded border px-2 py-1"
-          >
-            {metrics.map((option) => (
-              <option key={option.code} value={option.code}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
-      <Field label="Seuil">
-        {(id) => (
-          <input
-            id={id}
-            type="number"
-            step="any"
-            value={threshold}
-            onChange={(event) => setThreshold(event.target.value)}
-            className="rounded border px-2 py-1"
-          />
-        )}
-      </Field>
-      <Field label="Tags">
-        {(id) => (
-          <input
-            id={id}
-            value={tags}
-            onChange={(event) => setTags(event.target.value)}
-            placeholder="back, domain"
-            className="rounded border px-2 py-1"
-          />
-        )}
-      </Field>
+    <form onSubmit={handleSubmit} aria-label="Nouvelle fiche" className="flex flex-col gap-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Field label="Module">
+          {(id) => (
+            <input
+              id={id}
+              value={module}
+              onChange={(event) => setModule(event.target.value)}
+              placeholder="src/order/OrderService.ts"
+              className={inputClassName}
+            />
+          )}
+        </Field>
+        <Field label="Métrique">
+          {(id) => (
+            <select
+              id={id}
+              value={metric ?? ""}
+              onChange={(event) => setChosenMetric(event.target.value as MetricCode)}
+              className={inputClassName}
+            >
+              {metrics.map((option) => (
+                <option key={option.code} value={option.code}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+        <Field label="Seuil">
+          {(id) => (
+            <input
+              id={id}
+              type="number"
+              step="any"
+              value={threshold}
+              onChange={(event) => setThreshold(event.target.value)}
+              className={inputClassName}
+            />
+          )}
+        </Field>
+        <Field label="Tags">
+          {(id) => (
+            <input
+              id={id}
+              value={tags}
+              onChange={(event) => setTags(event.target.value)}
+              placeholder="back, domain"
+              className={inputClassName}
+            />
+          )}
+        </Field>
+      </div>
       <ErrorAlert message={error} />
-      <button type="submit" disabled={!metric} className="self-start rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-50">
-        Créer la fiche
-      </button>
+      <div className="flex justify-end">
+        <Button type="submit" variant="primary" disabled={!metric}>
+          Créer la fiche
+        </Button>
+      </div>
     </form>
   );
 }

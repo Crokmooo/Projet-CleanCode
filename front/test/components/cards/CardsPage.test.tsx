@@ -29,7 +29,8 @@ describe("Page des fiches", () => {
       const row = within(await rowOf("src/a.ts"));
       expect(row.getByText("Couverture de test")).toBeInTheDocument();
       expect(row.getByText("≥ 80 %")).toBeInTheDocument();
-      expect(row.getByText("back, domain")).toBeInTheDocument();
+      expect(row.getByText("back")).toBeInTheDocument();
+      expect(row.getByText("domain")).toBeInTheDocument();
       expect(row.getByText("Niveau 3")).toBeInTheDocument();
       expect(row.getByText("18/12/2026")).toBeInTheDocument();
     });

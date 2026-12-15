@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { errorMessageOf } from "@/components/errorMessageOf";
 import { useCardGateway } from "@/components/CardGatewayProvider";
@@ -17,6 +17,7 @@ export function CardsPage() {
   const [tags, setTags] = useState<string[]>([]);
   const [reloadCount, setReloadCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const formHeadingId = useId();
 
   useEffect(() => {
     gateway.listMetrics().then(setMetrics, (loadingError) => setError(errorMessageOf(loadingError)));
@@ -34,13 +35,25 @@ export function CardsPage() {
   }, [gateway, tags, reloadCount]);
 
   return (
-    <section className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Fiches de revue</h1>
+    <div className="flex flex-col gap-7">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[28px] font-semibold tracking-tight">Fiches de revue</h1>
+          <p className="mt-1.5 text-sm text-zinc-500">Chaque fiche associe un module, une métrique et un seuil.</p>
+        </div>
+        <TagFilter onFilter={setTags} />
+      </div>
       <ErrorAlert message={error} />
-      <TagFilter onFilter={setTags} />
       <CardTable cards={cards} metrics={metrics} />
-      <h2 className="text-xl font-semibold">Nouvelle fiche</h2>
-      <CardForm metrics={metrics} onCreated={() => setReloadCount((count) => count + 1)} />
-    </section>
+      <section aria-labelledby={formHeadingId} className="flex flex-col gap-5 rounded-lg border border-zinc-200 p-6">
+        <div>
+          <h2 id={formHeadingId} className="text-lg font-semibold">
+            Nouvelle fiche
+          </h2>
+          <p className="mt-1 text-sm text-zinc-500">Elle démarre au niveau 1 et sera proposée à la prochaine session.</p>
+        </div>
+        <CardForm metrics={metrics} onCreated={() => setReloadCount((count) => count + 1)} />
+      </section>
+    </div>
   );
 }
