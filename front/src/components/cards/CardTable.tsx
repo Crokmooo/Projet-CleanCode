@@ -1,4 +1,5 @@
 import type { Card } from "@/domain/card";
+import { frenchDate } from "@/domain/date";
 import { levelLabel } from "@/domain/level";
 import { comparisonSymbol, type Metric, withUnit } from "@/domain/metric";
 
@@ -40,7 +41,7 @@ function CardRow({ card, metric }: { card: Card; metric?: Metric }) {
       <td>{metric ? `${comparisonSymbol(metric.comparison)} ${withUnit(card.threshold, metric.unit)}` : card.threshold}</td>
       <td>{card.tags.join(", ")}</td>
       <td>{levelLabel(card.level)}</td>
-      <td>{card.lastReviewDate ?? "Jamais revue"}</td>
+      <td>{card.lastReviewDate ? frenchDate(card.lastReviewDate) : "Jamais revue"}</td>
     </tr>
   );
 }

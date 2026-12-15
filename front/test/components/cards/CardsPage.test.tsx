@@ -31,7 +31,7 @@ describe("Page des fiches", () => {
       expect(row.getByText("≥ 80 %")).toBeInTheDocument();
       expect(row.getByText("back, domain")).toBeInTheDocument();
       expect(row.getByText("Niveau 3")).toBeInTheDocument();
-      expect(row.getByText("2026-12-18")).toBeInTheDocument();
+      expect(row.getByText("18/12/2026")).toBeInTheDocument();
     });
 
     it("signale une fiche jamais revue et une fiche stabilisée", async () => {

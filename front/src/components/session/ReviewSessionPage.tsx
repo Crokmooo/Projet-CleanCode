@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { errorMessageOf } from "@/components/errorMessageOf";
 import { useCardGateway } from "@/components/CardGatewayProvider";
+import { frenchDate } from "@/domain/date";
 import type { Metric } from "@/domain/metric";
 import type { ReviewSession } from "@/domain/review";
 import { CardReview } from "./CardReview";
@@ -33,7 +34,7 @@ export function ReviewSessionPage() {
       <ErrorAlert message={error} />
       {session ? (
         <>
-          <p>{`Session du ${session.date}`}</p>
+          <p>{`Session du ${frenchDate(session.date)}`}</p>
           {session.cards.length === 0 && <p>Aucune fiche à revoir aujourd&apos;hui.</p>}
           {session.cards.map((card) => (
             <CardReview key={card.id} card={card} metric={metrics.find((metric) => metric.code === card.metric)} />

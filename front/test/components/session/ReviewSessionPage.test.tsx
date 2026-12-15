@@ -39,7 +39,7 @@ describe("Page de session de revue", () => {
     it("affiche la date de la session et les fiches proposées", async () => {
       await startSession();
 
-      expect(await screen.findByText("Session du 2026-12-20")).toBeInTheDocument();
+      expect(await screen.findByText("Session du 20/12/2026")).toBeInTheDocument();
       expect((await cardReview()).getByText(/Complexité cyclomatique maximale : ≤ 10 · Niveau 1/)).toBeInTheDocument();
     });
 
