@@ -13,6 +13,7 @@ import fr.cleancode.backend.infrastructure.persistence.InMemoryCardRepository;
 import fr.cleancode.backend.infrastructure.persistence.InMemoryReviewSessionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -41,82 +42,92 @@ class SubmitReviewUseCaseTest {
         cardRepository.save(card);
     }
 
-    @Test
-    @DisplayName("une mesure conforme fait monter la fiche et date la revue du jour")
-    void conformMeasureMovesCardUp() {
-        startSession.startToday();
+    @Nested
+    @DisplayName("revue acceptée")
+    class AcceptedReview {
 
-        SubmittedReview review = submitReview.submit(new SubmitReviewCommand(card.id(), new BigDecimal("8"), false));
+        @Test
+        @DisplayName("une mesure conforme fait monter la fiche et date la revue du jour")
+        void conformMeasureMovesCardUp() {
+            startSession.startToday();
 
-        assertThat(review.card().level()).isEqualTo(Level.LEVEL_2);
-        assertThat(review.card().lastReviewDate()).contains(TODAY);
-        assertThat(review.outcome().previousLevel()).isEqualTo(Level.LEVEL_1);
-        assertThat(review.outcome().waived()).isFalse();
+            SubmittedReview review = submitReview.submit(new SubmitReviewCommand(card.id(), new BigDecimal("8"), false));
+
+            assertThat(review.card().level()).isEqualTo(Level.LEVEL_2);
+            assertThat(review.card().lastReviewDate()).contains(TODAY);
+            assertThat(review.outcome().previousLevel()).isEqualTo(Level.LEVEL_1);
+            assertThat(review.outcome().waived()).isFalse();
+        }
+
+        @Test
+        @DisplayName("la dérogation fait monter la fiche et renvoie l'évaluation réelle")
+        void waiverMovesCardUpAndKeepsRealEvaluation() {
+            startSession.startToday();
+
+            SubmittedReview review = submitReview.submit(new SubmitReviewCommand(card.id(), new BigDecimal("13"), true));
+
+            assertThat(review.card().level()).isEqualTo(Level.LEVEL_2);
+            assertThat(review.outcome().evaluation().conformity()).isEqualTo(Conformity.MAJOR_DEVIATION);
+            assertThat(review.outcome().waived()).isTrue();
+        }
     }
 
-    @Test
-    @DisplayName("la dérogation fait monter la fiche et renvoie l'évaluation réelle")
-    void waiverMovesCardUpAndKeepsRealEvaluation() {
-        startSession.startToday();
+    @Nested
+    @DisplayName("revue refusée")
+    class RefusedReview {
 
-        SubmittedReview review = submitReview.submit(new SubmitReviewCommand(card.id(), new BigDecimal("13"), true));
+        @Test
+        @DisplayName("refuse une deuxième revue de la même fiche dans la session")
+        void rejectsSecondReviewInSameSession() {
+            startSession.startToday();
+            submitReview.submit(new SubmitReviewCommand(card.id(), new BigDecimal("8"), false));
 
-        assertThat(review.card().level()).isEqualTo(Level.LEVEL_2);
-        assertThat(review.outcome().evaluation().conformity()).isEqualTo(Conformity.MAJOR_DEVIATION);
-        assertThat(review.outcome().waived()).isTrue();
-    }
+            assertThatThrownBy(() -> submitReview.submit(new SubmitReviewCommand(card.id(), new BigDecimal("8"), false)))
+                    .isInstanceOf(CardAlreadyReviewedException.class);
+            assertThat(card.level()).isEqualTo(Level.LEVEL_2);
+        }
 
-    @Test
-    @DisplayName("refuse une deuxième revue de la même fiche dans la session")
-    void rejectsSecondReviewInSameSession() {
-        startSession.startToday();
-        submitReview.submit(new SubmitReviewCommand(card.id(), new BigDecimal("8"), false));
+        @Test
+        @DisplayName("refuse la revue quand aucune session n'a été démarrée aujourd'hui")
+        void rejectsReviewWithoutTodaySession() {
+            startSession.startOn(TODAY.minusDays(1));
 
-        assertThatThrownBy(() -> submitReview.submit(new SubmitReviewCommand(card.id(), new BigDecimal("8"), false)))
-                .isInstanceOf(CardAlreadyReviewedException.class);
-        assertThat(card.level()).isEqualTo(Level.LEVEL_2);
-    }
+            assertThatThrownBy(() -> submitReview.submit(new SubmitReviewCommand(card.id(), new BigDecimal("8"), false)))
+                    .isInstanceOf(CardNotProposedException.class)
+                    .hasMessageContaining("session du 2026-12-20");
+            assertThat(card.level()).isEqualTo(Level.LEVEL_1);
+        }
 
-    @Test
-    @DisplayName("refuse la revue quand aucune session n'a été démarrée aujourd'hui")
-    void rejectsReviewWithoutTodaySession() {
-        startSession.startOn(TODAY.minusDays(1));
+        @Test
+        @DisplayName("refuse une fiche créée après le démarrage de la session")
+        void rejectsCardNotProposedToday() {
+            startSession.startToday();
+            ReviewCard lateCard = complexityCardOf(ALICE);
+            cardRepository.save(lateCard);
 
-        assertThatThrownBy(() -> submitReview.submit(new SubmitReviewCommand(card.id(), new BigDecimal("8"), false)))
-                .isInstanceOf(CardNotProposedException.class)
-                .hasMessageContaining("session du 2026-12-20");
-        assertThat(card.level()).isEqualTo(Level.LEVEL_1);
-    }
+            assertThatThrownBy(() -> submitReview.submit(new SubmitReviewCommand(lateCard.id(), new BigDecimal("8"), false)))
+                    .isInstanceOf(CardNotProposedException.class);
+        }
 
-    @Test
-    @DisplayName("refuse une fiche créée après le démarrage de la session")
-    void rejectsCardNotProposedToday() {
-        startSession.startToday();
-        ReviewCard lateCard = complexityCardOf(ALICE);
-        cardRepository.save(lateCard);
+        @Test
+        @DisplayName("signale une fiche inconnue")
+        void rejectsUnknownCard() {
+            startSession.startToday();
 
-        assertThatThrownBy(() -> submitReview.submit(new SubmitReviewCommand(lateCard.id(), new BigDecimal("8"), false)))
-                .isInstanceOf(CardNotProposedException.class);
-    }
+            assertThatThrownBy(() -> submitReview.submit(new SubmitReviewCommand(CardId.generate(), new BigDecimal("8"), false)))
+                    .isInstanceOf(CardNotFoundException.class);
+        }
 
-    @Test
-    @DisplayName("signale une fiche inconnue")
-    void rejectsUnknownCard() {
-        startSession.startToday();
+        @Test
+        @DisplayName("refuse une mesure négative sans consommer la revue de la fiche")
+        void rejectsNegativeMeasureWithoutRegisteringReview() {
+            startSession.startToday();
 
-        assertThatThrownBy(() -> submitReview.submit(new SubmitReviewCommand(CardId.generate(), new BigDecimal("8"), false)))
-                .isInstanceOf(CardNotFoundException.class);
-    }
+            assertThatThrownBy(() -> submitReview.submit(new SubmitReviewCommand(card.id(), new BigDecimal("-1"), false)))
+                    .isInstanceOf(InvalidValueException.class);
 
-    @Test
-    @DisplayName("refuse une mesure négative sans consommer la revue de la fiche")
-    void rejectsNegativeMeasureWithoutRegisteringReview() {
-        startSession.startToday();
-
-        assertThatThrownBy(() -> submitReview.submit(new SubmitReviewCommand(card.id(), new BigDecimal("-1"), false)))
-                .isInstanceOf(InvalidValueException.class);
-
-        SubmittedReview review = submitReview.submit(new SubmitReviewCommand(card.id(), new BigDecimal("8"), false));
-        assertThat(review.card().level()).isEqualTo(Level.LEVEL_2);
+            SubmittedReview review = submitReview.submit(new SubmitReviewCommand(card.id(), new BigDecimal("8"), false));
+            assertThat(review.card().level()).isEqualTo(Level.LEVEL_2);
+        }
     }
 }
