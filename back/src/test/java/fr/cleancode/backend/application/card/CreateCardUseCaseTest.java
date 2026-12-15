@@ -10,6 +10,8 @@ import fr.cleancode.backend.infrastructure.persistence.InMemoryCardRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -63,31 +65,21 @@ class CreateCardUseCaseTest {
     @DisplayName("avec des données invalides")
     class InvalidCard {
 
-        @Test
-        @DisplayName("refuse un module vide sans rien enregistrer")
-        void rejectsBlankModule() {
-            assertThatThrownBy(() -> createCard.create(commandWith("  ", "10", List.of())))
-                    .isInstanceOf(InvalidValueException.class)
-                    .hasMessage("Le module est obligatoire");
-            assertThat(cardRepository.findAllByOwner(ALICE)).isEmpty();
-        }
-
-        @Test
-        @DisplayName("refuse un seuil nul")
-        void rejectsZeroThreshold() {
-            assertThatThrownBy(() -> createCard.create(commandWith("src/order/OrderService.ts", "0", List.of())))
-                    .isInstanceOf(InvalidValueException.class)
-                    .hasMessage("Le seuil doit être strictement positif");
-        }
-
-        @Test
-        @DisplayName("refuse une fiche sans métrique")
-        void rejectsMissingMetric() {
-            CreateCardCommand command = new CreateCardCommand("src/order/OrderService.ts", null, new BigDecimal("10"), List.of());
+        @ParameterizedTest(name = "{3}")
+        @DisplayName("refuse la fiche sans rien enregistrer")
+        @CsvSource({
+                "'  ',                       CYCLOMATIC_COMPLEXITY, 10, Le module est obligatoire",
+                "src/order/OrderService.ts, ,                      10, La métrique est obligatoire",
+                "src/order/OrderService.ts, CYCLOMATIC_COMPLEXITY, 0,  Le seuil doit être strictement positif",
+                "src/order/OrderService.ts, CYCLOMATIC_COMPLEXITY, -5, Le seuil doit être strictement positif"
+        })
+        void rejectsInvalidCard(String module, MetricCode metric, BigDecimal threshold, String expectedMessage) {
+            CreateCardCommand command = new CreateCardCommand(module, metric, threshold, List.of());
 
             assertThatThrownBy(() -> createCard.create(command))
                     .isInstanceOf(InvalidValueException.class)
-                    .hasMessage("La métrique est obligatoire");
+                    .hasMessage(expectedMessage);
+            assertThat(cardRepository.findAllByOwner(ALICE)).isEmpty();
         }
     }
 
