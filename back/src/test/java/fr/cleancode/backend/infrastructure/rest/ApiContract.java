@@ -11,6 +11,7 @@ public final class ApiContract {
 
     private static final OpenApiInteractionValidator RESPONSE_VALIDATOR = OpenApiInteractionValidator
             .createForSpecificationUrl("Swagger.yaml")
+            .withResolveCombinators(true)
             .withLevelResolver(LevelResolver.create()
                     .withLevel("validation.request", ValidationReport.Level.IGNORE)
                     .build())
