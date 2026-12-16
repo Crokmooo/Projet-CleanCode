@@ -1,0 +1,124 @@
+@startuml front-model
+title Modèle du front Next.js
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "app (composition et routes)" as app {
+  class AppProviders <<composition>> {
+    new HttpCardGateway(NEXT_PUBLIC_API_URL)
+  }
+  class "/cards" as cardsRoute <<page>>
+  class "/session" as sessionRoute <<page>>
+}
+
+package "components" as components {
+  class CardGatewayProvider <<contexte React>> {
+    useCardGateway() : CardGateway
+  }
+  package "cards" {
+    class CardsPage
+    class TagFilter
+    class CardTable
+    class CardForm
+  }
+  package "session" {
+    class ReviewSessionPage
+    class CardReview {
+      mesure saisie
+      Évaluer, Valider, Forcer la conformité
+    }
+    class EvaluationSummary
+  }
+  class ErrorAlert
+  class Field
+}
+
+package "ports" as ports {
+  interface CardGateway {
+    listMetrics() : Metric[]
+    listCards(tags) : Card[]
+    createCard(draft) : Card
+    startReviewSession(date?) : ReviewSession
+    evaluateMeasure(cardId, value) : Evaluation
+    submitReview(cardId, submission) : ReviewOutcome
+  }
+  class GatewayError {
+    status : number
+    message : string
+  }
+}
+
+package "adapters" as adapters {
+  class HttpCardGateway {
+    fetch JSON vers le back
+    404 sans corps : message par défaut
+  }
+}
+
+package "test/support" as testSupport #F5F5F5 {
+  class FakeCardGateway {
+    données en mémoire
+    failOn(méthode, erreur)
+  }
+}
+
+package "domain" as domain {
+  class Card {
+    id, module, metric, threshold
+    tags, level, lastReviewDate
+  }
+  class CardDraft
+  class Metric {
+    code, label, unit, comparison
+  }
+  class Evaluation {
+    measuredValue, threshold
+    deviationRate, conformity
+  }
+  class ReviewSession {
+    date, cards
+  }
+  class ReviewOutcome {
+    card, evaluation
+    previousLevel, waived
+  }
+  class "Fonctions pures" as formatting {
+    levelLabel, conformityLabel
+    deviationPercentage, withUnit
+    comparisonSymbol, parseTags
+  }
+}
+
+AppProviders --> CardGatewayProvider : fournit la gateway
+AppProviders ..> HttpCardGateway : instancie
+cardsRoute --> CardsPage
+sessionRoute --> ReviewSessionPage
+CardsPage *-- TagFilter
+CardsPage *-- CardTable
+CardsPage *-- CardForm
+ReviewSessionPage *-- CardReview
+CardReview *-- EvaluationSummary
+CardsPage ..> CardGatewayProvider : useCardGateway()
+CardForm ..> CardGatewayProvider : useCardGateway()
+ReviewSessionPage ..> CardGatewayProvider : useCardGateway()
+CardReview ..> CardGatewayProvider : useCardGateway()
+CardGatewayProvider --> CardGateway
+HttpCardGateway ..|> CardGateway
+FakeCardGateway ..|> CardGateway
+HttpCardGateway ..> GatewayError : lève
+CardGateway ..> domain
+components ..> formatting
+Card --|> CardDraft
+ReviewSession o-- Card
+ReviewOutcome --> Card
+ReviewOutcome --> Evaluation
+Card --> Metric : metric (code)
+
+legend bottom
+  Les composants ne connaissent que le port CardGateway, obtenu par useCardGateway().
+  AppProviders est le seul endroit qui instancie HttpCardGateway ; les tests injectent FakeCardGateway.
+endlegend
+@enduml
