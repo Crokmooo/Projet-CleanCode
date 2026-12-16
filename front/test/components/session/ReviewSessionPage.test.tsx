@@ -40,7 +40,9 @@ describe("Page de session de revue", () => {
       await startSession();
 
       expect(await screen.findByText("Session du 20/12/2026")).toBeInTheDocument();
-      expect((await cardReview()).getByText(/Complexité cyclomatique maximale : ≤ 10 · Niveau 1/)).toBeInTheDocument();
+      const review = await cardReview();
+      expect(review.getByText("Complexité cyclomatique maximale · ≤ 10")).toBeInTheDocument();
+      expect(review.getByText("Niveau 1")).toBeInTheDocument();
     });
 
     it("affiche l'erreur quand les métriques ne se chargent pas", async () => {

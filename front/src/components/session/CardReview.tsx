@@ -5,6 +5,9 @@ import { ErrorAlert } from "@/components/ErrorAlert";
 import { Field } from "@/components/Field";
 import { errorMessageOf } from "@/components/errorMessageOf";
 import { useCardGateway } from "@/components/CardGatewayProvider";
+import { LevelBadge } from "@/components/LevelBadge";
+import { Button } from "@/components/ui/Button";
+import { inputClassName } from "@/components/ui/inputClassName";
 import type { Card } from "@/domain/card";
 import type { Evaluation } from "@/domain/evaluation";
 import { levelLabel } from "@/domain/level";
@@ -46,20 +49,24 @@ export function CardReview({ card, metric }: CardReviewProps) {
     run(async () => setOutcome(await gateway.submitReview(card.id, { measuredValue: Number(measure), forceConformity })));
 
   return (
-    <article aria-labelledby={headingId} className="flex flex-col gap-3 rounded border p-4">
-      <h2 id={headingId} className="font-mono font-semibold">
-        {card.module}
-      </h2>
-      <p>
-        {metric?.label ?? card.metric} : {metric ? comparisonSymbol(metric.comparison) : ""} {withUnit(card.threshold, unit)}
-        {" · "}
-        {levelLabel(card.level)}
-      </p>
+    <article aria-labelledby={headingId} className="flex flex-col gap-4 rounded-lg border border-zinc-200 p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 id={headingId} className="font-mono text-[15px] font-medium">
+            {card.module}
+          </h2>
+          <p className="mt-1 text-sm text-zinc-500">
+            {metric?.label ?? card.metric} · {metric ? `${comparisonSymbol(metric.comparison)} ` : ""}
+            {withUnit(card.threshold, unit)}
+          </p>
+        </div>
+        <LevelBadge level={outcome?.card.level ?? card.level} />
+      </div>
       {outcome ? (
         <ReviewResult outcome={outcome} unit={unit} />
       ) : (
         <>
-          <div className="flex items-end gap-2">
+          <div className="flex flex-wrap items-end gap-2">
             <Field label="Mesure">
               {(id) => (
                 <input
@@ -68,26 +75,22 @@ export function CardReview({ card, metric }: CardReviewProps) {
                   step="any"
                   value={measure}
                   onChange={(event) => changeMeasure(event.target.value)}
-                  className="rounded border px-2 py-1"
+                  className={`w-48 ${inputClassName}`}
                 />
               )}
             </Field>
-            <button type="button" onClick={evaluate} disabled={measure === ""} className="rounded border px-3 py-1">
+            <Button onClick={evaluate} disabled={measure === ""}>
               Évaluer
-            </button>
+            </Button>
           </div>
           {evaluation && (
             <>
               <EvaluationSummary evaluation={evaluation} unit={unit} />
-              <div className="flex gap-2">
-                <button type="button" onClick={() => submit(false)} className="rounded bg-blue-700 px-3 py-1 text-white">
+              <div className="flex flex-wrap justify-end gap-2">
+                {evaluation.conformity !== "CONFORM" && <Button onClick={() => submit(true)}>Forcer la conformité</Button>}
+                <Button variant="primary" onClick={() => submit(false)}>
                   Valider
-                </button>
-                {evaluation.conformity !== "CONFORM" && (
-                  <button type="button" onClick={() => submit(true)} className="rounded border border-amber-600 px-3 py-1">
-                    Forcer la conformité
-                  </button>
-                )}
+                </Button>
               </div>
             </>
           )}
@@ -100,9 +103,12 @@ export function CardReview({ card, metric }: CardReviewProps) {
 
 function ReviewResult({ outcome, unit }: { outcome: ReviewOutcome; unit: string }) {
   return (
-    <div role="status" className="flex flex-col gap-2">
+    <div role="status" className="flex flex-col gap-3">
       <EvaluationSummary evaluation={outcome.evaluation} unit={unit} />
-      <p className="font-semibold">
+      <p className="flex items-center gap-2 text-sm font-medium">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
         {`Revue enregistrée : ${levelLabel(outcome.previousLevel)} → ${levelLabel(outcome.card.level)}`}
         {outcome.waived && " (conformité forcée)"}
       </p>
