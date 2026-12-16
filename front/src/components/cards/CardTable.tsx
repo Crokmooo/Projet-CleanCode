@@ -20,7 +20,7 @@ export function CardTable({ cards, metrics }: CardTableProps) {
         <thead>
           <tr className="text-zinc-500">
             {COLUMNS.map((column) => (
-              <th key={column} className="px-4 py-3 font-medium">
+              <th key={column} className="whitespace-nowrap px-4 py-3 font-medium">
                 {column}
               </th>
             ))}
@@ -45,7 +45,7 @@ function CardRow({ card, metric }: { card: Card; metric?: Metric }) {
         {metric ? `${comparisonSymbol(metric.comparison)} ${withUnit(card.threshold, metric.unit)}` : card.threshold}
       </td>
       <td className="px-4 py-3.5">
-        <div className="flex flex-wrap gap-1">
+        <div className="flex gap-1">
           {card.tags.map((tag) => (
             <span key={tag} className="rounded-full border border-zinc-200 px-2 py-0.5 text-xs">
               {tag}
