@@ -10,6 +10,9 @@ package "app (composition et routes)" as app {
   class AppProviders <<composition>> {
     new HttpCardGateway(NEXT_PUBLIC_API_URL)
   }
+  class "layout" as rootLayout <<layout>> {
+    en-tête et navigation
+  }
   class "/cards" as cardsRoute <<page>>
   class "/session" as sessionRoute <<page>>
 }
@@ -31,9 +34,22 @@ package "components" as components {
       Évaluer, Valider, Forcer la conformité
     }
     class EvaluationSummary
+    class ConformityBadge
   }
+  class MainNav {
+    page courante mise en évidence
+  }
+  class LevelBadge
   class ErrorAlert
   class Field
+  package "ui" {
+    class Button {
+      primary, secondary, ghost
+    }
+    class Badge {
+      neutral, success, warning, danger
+    }
+  }
 }
 
 package "ports" as ports {
@@ -89,11 +105,14 @@ package "domain" as domain {
     levelLabel, conformityLabel
     deviationPercentage, withUnit
     comparisonSymbol, parseTags
+    frenchDate
   }
 }
 
 AppProviders --> CardGatewayProvider : fournit la gateway
 AppProviders ..> HttpCardGateway : instancie
+rootLayout --> MainNav
+rootLayout --> AppProviders
 cardsRoute --> CardsPage
 sessionRoute --> ReviewSessionPage
 CardsPage *-- TagFilter
@@ -101,6 +120,11 @@ CardsPage *-- CardTable
 CardsPage *-- CardForm
 ReviewSessionPage *-- CardReview
 CardReview *-- EvaluationSummary
+EvaluationSummary *-- ConformityBadge
+ConformityBadge --> Badge
+LevelBadge --> Badge
+CardTable --> LevelBadge
+CardReview --> LevelBadge
 CardsPage ..> CardGatewayProvider : useCardGateway()
 CardForm ..> CardGatewayProvider : useCardGateway()
 ReviewSessionPage ..> CardGatewayProvider : useCardGateway()
