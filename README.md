@@ -63,11 +63,14 @@ Tests Vitest et Testing Library, couverture v8 affichée dans le terminal et dan
 **Back**
 
 - **Architecture hexagonale** : le domaine est en Java pur, l'application ne dépend que du domaine, Spring reste dans `infrastructure`. Les règles métier se testent sans framework et un test ArchUnit empêche toute dépendance dans le mauvais sens.
+- **Deux familles de ports** : ceux du domaine (`domain/port`) décrivent la persistance des agrégats, ceux de l'application (`application/port`) les besoins techniques des use cases (date du jour, utilisateur courant, notification).
 - **Un use case par action** (`CreateCardUseCase`, `SubmitReviewUseCase`…) : chaque classe a une seule raison de changer et se teste avec des repositories en mémoire, sans mock.
 - **Deux agrégats** : `ReviewCard` garde son niveau et sa date de dernière revue, `ReviewSession` garde les fiches proposées et déjà revues. Une revue passe d'abord par la session (fiche proposée, pas encore revue), puis par la fiche.
 - **Le comportement est porté par les enums** : `Level` connaît son délai et son niveau suivant, `Conformity` sait comment elle fait bouger un niveau, `MetricCode` porte son libellé, son unité et son sens de comparaison. Ajouter une métrique revient à ajouter une constante, sans `switch` ailleurs.
 - **Objets valeur immuables** (`Threshold`, `Measure`, `ModulePath`, `Tag`…) validés à la construction : un seuil nul ou un module vide ne peut pas exister dans le domaine.
 - **`BigDecimal` pour l'écart** : mineur ou majeur se décide sans division (`|mesure − seuil| ≤ 0,20 × seuil`), donc sans erreur d'arrondi à la limite des 20 %.
+- **Bonus 1, fiches dues sans calendrier** : une fiche est proposée si elle n'a jamais été revue ou si `date de session ≥ dernière revue + délai du niveau`. Une fiche oubliée garde sa date de dernière revue et revient donc à la session suivante sans code en plus.
+- **Revue rattachée à la session du jour**, comme le dit le Swagger : sans session à la date du jour, ou pour une fiche qu'elle ne propose pas, la revue est refusée (400). Une deuxième revue de la même fiche dans la session l'est aussi.
 - **Le domaine ne lit pas l'horloge** : le use case passe la date du jour, fournie par le port `TodayProvider`. Les règles de date se testent avec des dates fixes.
 - **Revue avec ou sans dérogation** : deux méthodes, `review` et `reviewWithWaiver`, plutôt qu'un paramètre booléen.
 - **Connexion et notification (architecture seulement)** : chaque fiche et chaque session a un propriétaire, les use cases lisent l'utilisateur via `CurrentUserProvider` et les repositories cherchent par propriétaire. `DefaultUserProvider` fournit un utilisateur unique ; un vrai fournisseur d'identité le remplacerait sans toucher au reste. La notification est décrite par `ReminderPreference` et les ports `ReminderPreferenceRepository` et `ReviewReminderNotifier`, sans implémentation.
