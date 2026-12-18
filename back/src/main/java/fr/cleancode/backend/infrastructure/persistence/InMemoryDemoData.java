@@ -13,6 +13,7 @@ import fr.cleancode.backend.domain.user.OwnerId;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -39,7 +40,7 @@ public final class InMemoryDemoData {
                 new ModulePath(module),
                 metric,
                 new Threshold(new BigDecimal(threshold)),
-                Arrays.stream(tags).map(Tag::new).collect(Collectors.toSet()));
+                Arrays.stream(tags).map(Tag::new).collect(Collectors.toCollection(LinkedHashSet::new)));
         return ReviewCard.create(CardId.generate(), owner, definition);
     }
 }
