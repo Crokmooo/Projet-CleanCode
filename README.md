@@ -53,7 +53,8 @@ Tests Vitest et Testing Library, couverture v8 affichée dans le terminal et dan
 ## Test de bout en bout
 
 ```bash
-cd e2e && npm install && npx playwright install chromium && npm test
+cd front && npm install
+cd ../e2e && npm install && npx playwright install chromium && npm test
 ```
 
 Le scénario `e2e/features/revue-espacee.feature`, écrit en français, crée une fiche, la revoit avec une mesure conforme et vérifie qu'elle passe au niveau 2. Playwright démarre lui-même un back neuf (le port 8080 doit être libre) et le front (réutilisé s'il tourne déjà sur le port 3000). Rapport : `e2e/playwright-report/index.html`.
