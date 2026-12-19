@@ -4,6 +4,7 @@ Planifie des revues de code ciblées selon la répétition espacée : chaque fic
 
 - `back/` : API Spring Boot, architecture hexagonale
 - `front/` : application Next.js
+- `e2e/` : test de bout en bout, Playwright et Gherkin
 - `docs/` : schémas PlantUML et leurs exports PNG
 
 ## Prérequis
@@ -49,6 +50,14 @@ cd front && npm run test:coverage
 
 Tests Vitest et Testing Library, couverture v8 affichée dans le terminal et dans `front/coverage/index.html`.
 
+## Test de bout en bout
+
+```bash
+cd e2e && npm install && npx playwright install chromium && npm test
+```
+
+Le scénario `e2e/features/revue-espacee.feature`, écrit en français, crée une fiche, la revoit avec une mesure conforme et vérifie qu'elle passe au niveau 2. Playwright démarre lui-même un back neuf (le port 8080 doit être libre) et le front (réutilisé s'il tourne déjà sur le port 3000). Rapport : `e2e/playwright-report/index.html`.
+
 ## Schémas
 
 | Schéma | Fichier |
@@ -81,4 +90,11 @@ Tests Vitest et Testing Library, couverture v8 affichée dans le terminal et dan
 - **Même découpage que le back** : `domain` (types et fonctions d'affichage), `ports/CardGateway`, `adapters/HttpCardGateway`, composants.
 - **Gateway injectée par contexte React** : les composants n'appellent que `useCardGateway()`. Seul `AppProviders` crée l'adaptateur HTTP, les tests injectent un `FakeCardGateway` en mémoire.
 - **Tests par le comportement** : Testing Library cherche les éléments par rôle et libellé, comme un utilisateur.
+- **Composants d'interface minimes** : `Button` et `Badge` en Tailwind, sans bibliothèque de composants.
 - **Erreurs lisibles** : le message `{message}` du back est affiché tel quel, avec un message par défaut pour les 404 sans corps et le serveur injoignable.
+
+**Test de bout en bout**
+
+- **Projet séparé** : `e2e/` ne dépend que de l'interface affichée, pas du code du back ni du front.
+- **Gherkin en langage métier** : le scénario décrit ce que fait l'utilisateur, jamais des clics ou des sélecteurs.
+- **Page objects** (`CardsPage`, `ReviewSessionPage`) : les steps leur délèguent tout, un changement d'écran ne touche qu'un fichier. Les éléments sont trouvés par rôle et libellé, sans attente fixe.
