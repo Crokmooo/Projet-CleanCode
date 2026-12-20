@@ -64,6 +64,7 @@ Le scénario `e2e/features/revue-espacee.feature`, écrit en français, crée un
 | Schéma | Fichier |
 |---|---|
 | Vue globale : front, back hexagonal, responsabilités et interactions | [docs/architecture.png](docs/architecture.png) |
+| Couches hexagonales du back et services externes | [docs/hexagone.png](docs/hexagone.png) |
 | Modèle du domaine du back | [docs/back-domain.png](docs/back-domain.png) |
 | Modèle du front | [docs/front-model.png](docs/front-model.png) |
 | Séquence d'une revue | [docs/review-sequence.png](docs/review-sequence.png) |
