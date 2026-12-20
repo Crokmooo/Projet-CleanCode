@@ -30,9 +30,15 @@ package "components" as components {
   package "session" {
     class ReviewSessionPage
     class CardReview {
-      mesure saisie
-      Évaluer, Valider, Forcer la conformité
+      mesure saisie, bouton Évaluer
     }
+    class useCardReview <<hook>> {
+      evaluate(), validate(), forceConformity()
+    }
+    class ReviewDecision {
+      Valider, Forcer la conformité
+    }
+    class ReviewResult
     class EvaluationSummary
     class ConformityBadge
   }
@@ -119,7 +125,11 @@ CardsPage *-- TagFilter
 CardsPage *-- CardTable
 CardsPage *-- CardForm
 ReviewSessionPage *-- CardReview
-CardReview *-- EvaluationSummary
+CardReview --> useCardReview
+CardReview *-- ReviewDecision
+CardReview *-- ReviewResult
+ReviewDecision *-- EvaluationSummary
+ReviewResult *-- EvaluationSummary
 EvaluationSummary *-- ConformityBadge
 ConformityBadge --> Badge
 LevelBadge --> Badge
@@ -128,7 +138,7 @@ CardReview --> LevelBadge
 CardsPage ..> CardGatewayProvider : useCardGateway()
 CardForm ..> CardGatewayProvider : useCardGateway()
 ReviewSessionPage ..> CardGatewayProvider : useCardGateway()
-CardReview ..> CardGatewayProvider : useCardGateway()
+useCardReview ..> CardGatewayProvider : useCardGateway()
 CardGatewayProvider --> CardGateway
 HttpCardGateway ..|> CardGateway
 FakeCardGateway ..|> CardGateway
