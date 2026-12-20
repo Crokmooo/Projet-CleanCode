@@ -5,7 +5,7 @@ Planifie des revues de code ciblées selon la répétition espacée : chaque fic
 - `back/` : API Spring Boot, architecture hexagonale
 - `front/` : application Next.js
 - `e2e/` : test de bout en bout, Playwright et Gherkin
-- `docs/` : schémas PlantUML et leurs exports PNG
+- `docs/` : schémas de l'architecture et des modèles
 
 ## Prérequis
 
