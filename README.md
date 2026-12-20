@@ -7,6 +7,12 @@ Planifie des revues de code ciblées selon la répétition espacée : chaque fic
 - `e2e/` : test de bout en bout, Playwright et Gherkin
 - `docs/` : schémas de l'architecture et des modèles
 
+## Équipe
+
+- Jérémy Chény ([Crokmooo](https://github.com/Crokmooo))
+- Thomas Mounkassa ([Lynxrs](https://github.com/Lynxrs))
+- Maxence Grados ([Fkmaxe](https://github.com/Fkmaxe))
+
 ## Prérequis
 
 - JDK 21 (`JAVA_HOME` doit pointer dessus, Maven l'utilise)
