@@ -12,7 +12,7 @@ Planifie des revues de code ciblées selon la répétition espacée : chaque fic
 - JDK 21 (`JAVA_HOME` doit pointer dessus, Maven l'utilise)
 - Node.js 22.12 ou plus récent
 
-Sous Windows, hors Git Bash, remplacer `./mvnw` par `mvnw.cmd`.
+Sous Windows, hors Git Bash, remplacer `./mvnw` par `.\mvnw.cmd`.
 
 ## Démarrage
 
@@ -75,12 +75,13 @@ Le scénario `e2e/features/revue-espacee.feature`, écrit en français, crée un
 - **Architecture hexagonale** : le domaine est en Java pur, l'application ne dépend que du domaine, Spring reste dans `infrastructure`. Les règles métier se testent sans framework et un test ArchUnit empêche toute dépendance dans le mauvais sens.
 - **Deux familles de ports** : ceux du domaine (`domain/port`) décrivent la persistance des agrégats, ceux de l'application (`application/port`) les besoins techniques des use cases (date du jour, utilisateur courant, notification).
 - **Un use case par action** (`CreateCardUseCase`, `SubmitReviewUseCase`…) : chaque classe a une seule raison de changer et se teste avec des repositories en mémoire, sans mock.
-- **Deux agrégats** : `ReviewCard` garde son niveau et sa date de dernière revue, `ReviewSession` garde les fiches proposées et déjà revues. Une revue passe d'abord par la session (fiche proposée, pas encore revue), puis par la fiche.
+- **Deux agrégats** : `ReviewCard` garde son niveau et sa date de dernière revue, `ReviewSession` garde les fiches proposées et déjà revues.
 - **Le comportement est porté par les enums** : `Level` connaît son délai et son niveau suivant, `Conformity` sait comment elle fait bouger un niveau, `MetricCode` porte son libellé, son unité et son sens de comparaison. Ajouter une métrique revient à ajouter une constante, sans `switch` ailleurs.
 - **Objets valeur immuables** (`Threshold`, `Measure`, `ModulePath`, `Tag`…) validés à la construction : un seuil nul ou un module vide ne peut pas exister dans le domaine.
 - **`BigDecimal` pour l'écart** : mineur ou majeur se décide sans division (`|mesure − seuil| ≤ 0,20 × seuil`), donc sans erreur d'arrondi à la limite des 20 %.
 - **Bonus 1, fiches dues sans calendrier** : une fiche est proposée si elle n'a jamais été revue ou si `date de session ≥ dernière revue + délai du niveau`. Une fiche oubliée garde sa date de dernière revue et revient donc à la session suivante sans code en plus.
 - **Revue rattachée à la session du jour**, comme le dit le Swagger : sans session à la date du jour, ou pour une fiche qu'elle ne propose pas, la revue est refusée (400). Une deuxième revue de la même fiche dans la session l'est aussi.
+- **Stockage en mémoire** derrière les ports `CardRepository` et `ReviewSessionRepository` : brancher une base revient à écrire un nouvel adaptateur, sans toucher au domaine ni aux use cases.
 - **Le domaine ne lit pas l'horloge** : le use case passe la date du jour, fournie par le port `TodayProvider`. Les règles de date se testent avec des dates fixes.
 - **Revue avec ou sans dérogation** : deux méthodes, `review` et `reviewWithWaiver`, plutôt qu'un paramètre booléen.
 - **Connexion et notification (architecture seulement)** : chaque fiche et chaque session a un propriétaire, les use cases lisent l'utilisateur via `CurrentUserProvider` et les repositories cherchent par propriétaire. `DefaultUserProvider` fournit un utilisateur unique ; un vrai fournisseur d'identité le remplacerait sans toucher au reste. La notification est décrite par `ReminderPreference` et les ports `ReminderPreferenceRepository` et `ReviewReminderNotifier`, sans implémentation.
@@ -91,7 +92,6 @@ Le scénario `e2e/features/revue-espacee.feature`, écrit en français, crée un
 - **Même découpage que le back** : `domain` (types et fonctions d'affichage), `ports/CardGateway`, `adapters/HttpCardGateway`, composants.
 - **Gateway injectée par contexte React** : les composants n'appellent que `useCardGateway()`. Seul `AppProviders` crée l'adaptateur HTTP, les tests injectent un `FakeCardGateway` en mémoire.
 - **Tests par le comportement** : Testing Library cherche les éléments par rôle et libellé, comme un utilisateur.
-- **Composants d'interface minimes** : `Button` et `Badge` en Tailwind, sans bibliothèque de composants.
 - **Erreurs lisibles** : le message `{message}` du back est affiché tel quel, avec un message par défaut pour les 404 sans corps et le serveur injoignable.
 
 **Test de bout en bout**
