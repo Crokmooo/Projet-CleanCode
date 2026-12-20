@@ -42,6 +42,33 @@ NEXT_PUBLIC_API_URL=http://autre-hote:8080 npm run dev
 
 La variable est lue au build : après l'avoir changée, relancer `npm run dev` ou refaire `npm run build`.
 
+### Sous Linux
+
+Exemple sous Ubuntu ou Debian. Node.js s'installe avec [nvm](https://github.com/nvm-sh/nvm), la version des dépôts `apt` étant souvent trop ancienne.
+
+```bash
+sudo apt install openjdk-21-jdk
+nvm install 22
+```
+
+Si plusieurs JDK sont installés, pointer `JAVA_HOME` sur le 21 :
+
+```bash
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+```
+
+Puis, dans deux terminaux :
+
+```bash
+cd back && ./mvnw spring-boot:run
+```
+
+```bash
+cd front && npm install && npm run dev
+```
+
+Pour le test de bout en bout, installer Chromium avec ses bibliothèques système : `npx playwright install --with-deps chromium` au lieu de `npx playwright install chromium`.
+
 ## Tests et couverture
 
 ```bash
